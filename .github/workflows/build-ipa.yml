@@ -1,0 +1,32 @@
+name: Build Libus Photo Studio 3.0 unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'PhotoStudio-iOS-project-v3-ai-update.zip'
+      - '.github/workflows/build-ipa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract native iOS project
+        run: unzip -q PhotoStudio-iOS-project-v3-ai-update.zip
+      - name: Check access catalog and project metadata
+        run: python3 PhotoStudioIOS/scripts/validate-project.py
+      - name: Build, verify offline models and package IPA
+        run: bash PhotoStudioIOS/scripts/build-ipa.sh
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Libus-Photo-Studio-v3-unsigned-IPA
+          path: Libus-Photo-Studio-v3-unsigned.ipa
+          retention-days: 7
+          compression-level: 0
